@@ -47,7 +47,7 @@ const KOKORO_VOICES = [
 type Settings = {
   accent: Accent;
   ears: 'browser' | 'whisper'; // browser = Edge/Chrome cloud recognition, live + fast
-  lang: 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN';
+  lang: 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN' | 'es-PE';
   engine: 'ultron' | 'browser' | 'kokoro';
   browserVoice: string; // '' = best British voice available
   kokoroVoice: string;
@@ -66,7 +66,7 @@ type Settings = {
 const DEFAULTS: Settings = {
   accent: 'ultron',
   ears: 'browser',
-  lang: 'en-IN',
+  lang: 'es-PE',
   engine: 'ultron',
   browserVoice: '',
   kokoroVoice: 'bm_george',
@@ -138,7 +138,9 @@ function systemPrompt(s: Settings): string {
       ? 'Reply in one to three short spoken sentences.'
       : 'Reply thoroughly but conversationally, in short spoken sentences.';
   const language =
-    s.lang === 'hi-IN'
+    s.lang.startsWith('es')
+      ? 'Responde SIEMPRE en español latinoamericano, natural y hablado, y trata al usuario de señor.'
+      : s.lang === 'hi-IN'
       ? 'Reply in simple spoken Hindi written in Devanagari script (keep English tech words in Latin letters).'
       : 'Always reply in English, even if the user mixes in Hindi words.';
   return (
@@ -223,6 +225,7 @@ function pickBrowserVoice(name: string): SpeechSynthesisVoice | undefined {
   if (name) return voices.find((v) => v.name === name);
   // Edge ships natural neural voices; prefer a British male, then any en-GB.
   return (
+    voices.find((v) => /^es/i.test(v.lang) && /Natural/i.test(v.name) && /Jorge|Alvaro|Alex|Dario|Gerardo/i.test(v.name)) ||
     voices.find((v) => /Ryan.*Natural|Thomas.*Natural/i.test(v.name)) ||
     voices.find((v) => /en-GB/i.test(v.lang) && /Natural/i.test(v.name)) ||
     voices.find((v) => /George|Ryan/i.test(v.name)) ||
@@ -1363,6 +1366,7 @@ export function UltronPage() {
                 <option value="en-GB">English (UK)</option>
                 <option value="en-US">English (US)</option>
                 <option value="hi-IN">Hindi (Ultron replies in Hindi)</option>
+                <option value="es-PE">Español (Ultron responde en español)</option>
               </select>
             </label>
 
@@ -1381,7 +1385,7 @@ export function UltronPage() {
                 <select value={settings.browserVoice} onChange={(e) => update({ browserVoice: e.target.value })}>
                   <option value="">Auto (best British voice)</option>
                   {voices
-                    .filter((v) => /^en/i.test(v.lang))
+                    .filter((v) => /^(en|es)/i.test(v.lang))
                     .map((v) => (
                       <option key={v.name} value={v.name}>
                         {v.name.replace(/^Microsoft /, '')} · {v.lang}

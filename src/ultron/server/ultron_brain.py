@@ -39,10 +39,15 @@ LOCAL_MODEL = os.environ.get("OMNIROUTE_LOCAL_FALLBACK", "qwen3.5:2b")
 
 _YES = re.compile(
     r"^\s*(yes|yeah|yep|yup|ok(ay)?|sure|send( it| now)?|go ahead|confirm(ed)?|do it|"
-    r"haan?|ha|ji|bhej( do|o)?|haan bhej( do)?)\b[\s.!,]*(please|sir|ultron)?[\s.!]*$",
+    r"haan?|ha|ji|bhej( do|o)?|haan bhej( do)?|"
+    r"s[ií]|dale|claro|env[ií]a(lo)?|m[aá]nda(lo)?|hazlo|adelante|confirmo|de acuerdo|ya|ok)"
+    r"\b(?:[\s,]+(?:env[ií]alo|m[aá]ndalo|dale|hazlo|claro|por favor))?"
+    r"[\s.!,]*(please|sir|ultron|por favor|señor|senor)?[\s.!]*$",
     re.I,
 )
-_NO = re.compile(r"^\s*(no|nope|nah|cancel|stop|don'?t|mat|nahi|rehne do)\b", re.I)
+_NO = re.compile(
+    r"^\s*(no|nope|nah|cancel|stop|don'?t|mat|nahi|rehne do|cancela|mejor no|d[eé]jalo|olv[ií]dalo|para)\b", re.I
+)
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 # Reserved/placeholder domains (RFC 2606) the model invents when it lacks an address.
 _PLACEHOLDER = re.compile(
@@ -335,6 +340,10 @@ _GUARD_CORE_TOOLS = (
     "You also have memory (remember, recall, forget), reminders (set_reminder, list_reminders, cancel_reminder), "
     "Google Calendar (calendar_events, add_calendar_event), morning_brief, read_screen (private, local), "
     "media_control, set_brightness, files (find_files, open_file, move_file), read_clipboard, lock_pc and power. "
+    "From Atlas you have: academic_report (full university report in Word, APA 7), apa_citation, "
+    "academic_sources, expenses (log_expense, expense_summary, expense_chart, delete_last_expense), "
+    "shopping_list, save_contact, whatsapp_message (sent only after the user says yes), youtube_summary and "
+    "pc_mode. "
 )
 _GUARD_BUGBOUNTY = (
     "For authorized bug-bounty work you have bugbounty_scope (start/show a session for a program the user is "
@@ -389,7 +398,9 @@ def _modules() -> tuple[Any, ...]:
         sentinel_mode,
     )
 
-    modules: list[Any] = [pc_control, browser_control, assistant_tools, sentinel_mode]
+    from ultron.server import atlas_tools
+
+    modules: list[Any] = [pc_control, browser_control, assistant_tools, atlas_tools, sentinel_mode]
     if desktop_control_enabled():
         from ultron.server import desktop_control
 
